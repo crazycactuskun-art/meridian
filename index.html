@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ocean Lab / Waves &amp; Foam</title>
+  <link rel="stylesheet" href="./css/lab.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three/build/three.webgpu.js",
+      "three/webgpu": "./vendor/three/build/three.webgpu.js",
+      "three/tsl": "./vendor/three/build/three.tsl.js",
+      "three/addons/": "./vendor/three/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="brand">
+    <p class="kicker">Gerstner Ocean · Advected Foam</p>
+    <h1>Ocean Lab / Waves &amp; Foam</h1>
+    <p class="tagline" lang="ja">尖る波。砕ける白。ほどける泡。</p>
+  </header>
+
+  <p class="hint">Drag to orbit · scroll to move in · right-drag to pan · Space toggles drift · H hides the panel</p>
+
+  <div id="panel-shell">
+    <div class="panel-bar">
+      <span id="backend">Starting</span>
+      <button id="drift" type="button" aria-pressed="false">Drift</button>
+      <button id="panel-toggle" type="button" aria-expanded="true" aria-controls="panel">Panel</button>
+      <span id="fps">— fps</span>
+    </div>
+    <aside id="panel" aria-label="Ocean controls"></aside>
+  </div>
+
+  <div id="boot" role="status">
+    <div class="boot-card">
+      <p class="kicker">Gerstner Ocean · Advected Foam</p>
+      <h2>Ocean Lab</h2>
+      <p id="boot-status">Reading the swell…</p>
+      <p id="boot-error"></p>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
