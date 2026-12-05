@@ -34,9 +34,12 @@ The sky is one function — sun disk, halo, moon, zero-centered cloud noise, hor
 
 ## Presets
 
+Choosing a preset restores that sea and the camera framing from the matching still.
+
 | Preset | What it is |
 | --- | --- |
-| Backlight | The daytime study: low sun, dark water, glitter lane, teal in the path, foam on the breaking crests |
+| Backlight | Low sun, dark water, glitter lane, teal in the path, foam on the breaking crests |
+| High orbit | The same daylight sea from above, so the crests and foam read across the surface |
 | Lagoon | Clearer water, brighter shallows, lighter sea, less foam |
 | Overcast | Grey-green water, heavy cloud, a weak glitter |
 | Moonlit | Night sea, moon glitter, more foam, darker troughs |

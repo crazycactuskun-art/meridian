@@ -80,10 +80,12 @@ export function createUI(params, hooks) {
     button.dataset.preset = id;
     button.addEventListener('click', () => {
       const drift = params.drift;
-      Object.assign(params, hooks.preset(id), { preset: id, drift });
+      const preset = hooks.preset(id);
+      Object.assign(params, preset, { preset: id, drift });
       syncInputs();
       setActivePreset(id);
       hooks.onChange();
+      if (preset.view) hooks.onFrame(preset.view);
     });
     presetButtons.set(id, button);
     presetRow.appendChild(button);

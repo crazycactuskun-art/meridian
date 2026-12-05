@@ -2,8 +2,7 @@
 // `exposure` feeds ACES. `cloud` is analytic cloud cover. `wind` is radians,
 // measured so  -π/2 sends the dominant swell toward a camera looking down -Z.
 
-export const PRESETS = {
-  backlight: {
+const backlight = {
     name: 'Backlight',
     seaState: 0.52,
     timeOfDay: 0.2,
@@ -31,7 +30,16 @@ export const PRESETS = {
     exposure: 0.64,
     wind: -1.42,
     bloom: 0.28,
-    bloomThreshold: 0.78
+    bloomThreshold: 0.78,
+    view: { position: [3, 8.4, 54], target: [0, 1.15, -16] }
+  };
+
+export const PRESETS = {
+  backlight,
+  orbit: {
+    ...backlight,
+    name: 'High orbit',
+    view: { position: [48, 34, 72], target: [0, 0, 0] }
   },
   okinawa: {
     name: 'Lagoon',
@@ -61,7 +69,8 @@ export const PRESETS = {
     exposure: 1.08,
     wind: -1.25,
     bloom: 0.2,
-    bloomThreshold: 0.86
+    bloomThreshold: 0.86,
+    view: { position: [6, 5.4, 32], target: [0, 0.45, -6] }
   },
   overcast: {
     name: 'Overcast',
@@ -91,7 +100,8 @@ export const PRESETS = {
     exposure: 0.9,
     wind: -1.7,
     bloom: 0.08,
-    bloomThreshold: 0.95
+    bloomThreshold: 0.95,
+    view: { position: [12, 8, 40], target: [0, 0.4, -8] }
   },
   moonlit: {
     name: 'Moonlit',
@@ -121,11 +131,12 @@ export const PRESETS = {
     exposure: 0.7,
     wind: -1.55,
     bloom: 0.42,
-    bloomThreshold: 0.42
+    bloomThreshold: 0.42,
+    view: { position: [10, 6.8, 28], target: [1.2, 0.35, -7] }
   }
 };
 
-export const PRESET_ORDER = ['backlight', 'okinawa', 'overcast', 'moonlit'];
+export const PRESET_ORDER = ['backlight', 'orbit', 'okinawa', 'overcast', 'moonlit'];
 
 export function createParams() {
   return { ...PRESETS.backlight, preset: 'backlight', drift: false };

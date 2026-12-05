@@ -158,10 +158,10 @@ async function main() {
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(52, 1, 0.45, 200000);
-  camera.position.set(8, 4.6, 34);
+  camera.position.set(...PRESETS.backlight.view.position);
 
   const controls = new OrbitControls(camera, renderer.domElement);
-  controls.target.set(0.4, 0.7, -8);
+  controls.target.set(...PRESETS.backlight.view.target);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
   controls.rotateSpeed = 0.42;
@@ -205,6 +205,12 @@ async function main() {
     },
     preset(id) {
       return PRESETS[id];
+    },
+    onFrame(view) {
+      camera.position.set(view.position[0], view.position[1], view.position[2]);
+      controls.target.set(view.target[0], view.target[1], view.target[2]);
+      if (camera.position.y < 1.15) camera.position.y = 1.15;
+      controls.update();
     }
   });
   ui.setBackend(backend);
