@@ -10,6 +10,7 @@ import { createFoam } from './foam.js';
 import { createOcean } from './ocean.js';
 import { updateAtmosphere } from './atmosphere.js';
 import { createUI } from './ui.js';
+import { subscribe, t } from './i18n.js';
 
 const SHOTS = {
   glitter: { preset: 'backlight', position: [3, 8.4, 54], target: [0, 1.15, -16], time: 24 },
@@ -23,11 +24,22 @@ const boot = document.querySelector('#boot');
 const bootStatus = document.querySelector('#boot-status');
 const bootError = document.querySelector('#boot-error');
 
+let bootKey = 'boot.start';
+
+function say(key) {
+  bootKey = key;
+  bootStatus.textContent = t(key);
+}
+
 function fail(error) {
   console.error(error);
-  bootStatus.textContent = 'The sea could not start';
+  say('boot.fail');
   bootError.textContent = error && error.message ? error.message : String(error);
 }
+
+subscribe(() => {
+  bootStatus.textContent = t(bootKey);
+});
 
 window.addEventListener('error', (event) => {
   if (!window.__oceanReady) fail(event.error || event.message);
@@ -126,7 +138,7 @@ function applyDrift(camera, controls, dt, elapsed) {
 }
 
 async function main() {
-  bootStatus.textContent = 'Starting the renderer…';
+  say('boot.start');
   const renderer = await createRenderer(query.has('webgl'));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.96;
@@ -170,7 +182,7 @@ async function main() {
   const sky = createSky(THREE, u);
   scene.add(sky);
 
-  bootStatus.textContent = 'Advecting the first foam…';
+  say('boot.foam');
   const foam = createFoam(THREE, renderer, waves, u);
   const ocean = createOcean(THREE, waves, foam.texture, u);
   scene.add(ocean);
@@ -190,6 +202,9 @@ async function main() {
   const ui = createUI(params, {
     onChange() {
       syncSpectrum(waves, params);
+    },
+    preset(id) {
+      return PRESETS[id];
     }
   });
   ui.setBackend(backend);
@@ -315,7 +330,7 @@ async function main() {
     }
   });
 
-  bootStatus.textContent = 'Compiling the water…';
+  say('boot.compile');
   renderer.setAnimationLoop(frame);
 }
 

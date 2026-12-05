@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ocean Lab / Waves &amp; Foam</title>
+  <title>Meridian</title>
   <link rel="stylesheet" href="./css/lab.css">
   <script type="importmap">
   {
@@ -18,28 +18,29 @@
 </head>
 <body>
   <header class="brand">
-    <p class="kicker">Gerstner Ocean · Advected Foam</p>
-    <h1>Ocean Lab / Waves &amp; Foam</h1>
-    <p class="tagline" lang="ja">尖る波。砕ける白。ほどける泡。</p>
+    <p class="kicker" data-i18n="brand.kicker">Field notes</p>
+    <h1 data-i18n="brand.title">Meridian</h1>
+    <p class="subtitle" data-i18n="brand.subtitle">Open water under a low sun.</p>
   </header>
 
-  <p class="hint">Drag to orbit · scroll to move in · right-drag to pan · Space toggles drift · H hides the panel</p>
+  <p class="hint" data-i18n="hint">Drag to orbit · scroll to close in · right-drag to pan · Space drifts · H hides the panel</p>
 
   <div id="panel-shell">
     <div class="panel-bar">
-      <span id="backend">Starting</span>
+      <span id="backend" data-i18n="backend.starting">Starting</span>
+      <div class="langs" id="langs" role="group"></div>
       <button id="drift" type="button" aria-pressed="false">Drift</button>
-      <button id="panel-toggle" type="button" aria-expanded="true" aria-controls="panel">Panel</button>
+      <button id="panel-toggle" type="button" aria-expanded="true" aria-controls="panel" data-i18n="panel">Panel</button>
       <span id="fps">— fps</span>
     </div>
-    <aside id="panel" aria-label="Ocean controls"></aside>
+    <aside id="panel" aria-label="Sea controls"></aside>
   </div>
 
   <div id="boot" role="status">
     <div class="boot-card">
-      <p class="kicker">Gerstner Ocean · Advected Foam</p>
-      <h2>Ocean Lab</h2>
-      <p id="boot-status">Reading the swell…</p>
+      <p class="kicker" data-i18n="brand.kicker">Field notes</p>
+      <h2 data-i18n="brand.title">Meridian</h2>
+      <p id="boot-status" data-i18n="boot.start">Starting the renderer…</p>
       <p id="boot-error"></p>
     </div>
   </div>

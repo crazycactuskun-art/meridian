@@ -4,10 +4,10 @@
   --muted: #b7cfd4;
   --line: rgba(186, 224, 224, 0.16);
   --panel: rgba(6, 18, 28, 0.78);
-  --accent: #7ee0d0;
-  --accent-deep: #1a6f68;
+  --accent: #e2c48a;
+  --accent-deep: #8a6a32;
   --danger: #ffb4a8;
-  font-family: "Avenir Next", "Segoe UI", "Helvetica Neue", sans-serif;
+  font-family: "Avenir Next", "Segoe UI", "PingFang TC", "Noto Sans CJK TC", "Source Han Sans TC", "WenQuanYi Micro Hei", "Helvetica Neue", sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -42,10 +42,10 @@ html, body {
 }
 
 .kicker {
-  margin: 0 0 8px;
-  font-size: 11px;
-  letter-spacing: 0.22em;
-  color: #d5ebea;
+  margin: 0 0 6px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: #ead9b4;
 }
 
 h1 {
@@ -56,11 +56,12 @@ h1 {
   letter-spacing: -0.02em;
 }
 
-.tagline {
+.subtitle {
   margin: 8px 0 0;
-  font-size: 14px;
+  max-width: 28em;
+  font-size: 15px;
+  line-height: 1.45;
   color: var(--muted);
-  font-family: "Hiragino Sans", "Noto Sans CJK JP", "Noto Sans JP", "Source Han Sans", "WenQuanYi Micro Hei", "Droid Sans Fallback", sans-serif;
 }
 
 .hint {
@@ -99,8 +100,26 @@ h1 {
 .panel-bar {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   padding: 8px;
+}
+
+.langs {
+  display: flex;
+  gap: 2px;
+}
+
+.lang {
+  padding: 4px 7px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.lang.is-active {
+  background: rgba(226, 196, 138, 0.16);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 #backend, #fps {
@@ -123,10 +142,10 @@ button {
   cursor: pointer;
 }
 
-button:hover { border-color: rgba(126, 224, 208, 0.55); }
+button:hover { border-color: rgba(226, 196, 138, 0.55); }
 
 #drift[aria-pressed="true"] {
-  background: rgba(126, 224, 208, 0.16);
+  background: rgba(226, 196, 138, 0.16);
   border-color: var(--accent);
   color: var(--accent);
 }
@@ -145,7 +164,7 @@ button:hover { border-color: rgba(126, 224, 208, 0.55); }
 }
 
 .preset.is-active {
-  background: rgba(126, 224, 208, 0.16);
+  background: rgba(226, 196, 138, 0.16);
   border-color: var(--accent);
   color: var(--accent);
 }
@@ -211,7 +230,7 @@ input[type="range"]::-webkit-slider-thumb {
   border-radius: 50%;
   background: var(--accent);
   border: 0;
-  box-shadow: 0 0 0 4px rgba(126, 224, 208, 0.12);
+  box-shadow: 0 0 0 4px rgba(226, 196, 138, 0.16);
 }
 
 input[type="range"]::-moz-range-track {

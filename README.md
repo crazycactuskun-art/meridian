@@ -1,6 +1,8 @@
-# Ocean Lab / Waves & Foam
+# Meridian
 
-A realtime open ocean: Gerstner swell, a glittering backlight path, teal light in the faces that face the sun, and foam that is born on folding crests, carried along the surface, and dissolved. It is the browser version of the look in Yoshioka Hiroo’s Gerstner ocean study — sharp waves, breaking white, foam that comes apart.
+A realtime open ocean: Gerstner swell, a glittering backlight path, teal light in the faces that face the sun, and foam that is born on folding crests, carried along the surface, and dissolved.
+
+The interface is in English by default. The panel can switch to Traditional Chinese, French, or Spanish. The choice is remembered in the browser.
 
 The page is static. Three.js r187 is vendored, so a local file server is enough. No build step.
 
@@ -35,7 +37,7 @@ The sky is one function — sun disk, halo, moon, zero-centered cloud noise, hor
 | Preset | What it is |
 | --- | --- |
 | Backlight | The daytime study: low sun, dark water, glitter lane, teal in the path, foam on the breaking crests |
-| Okinawa Blue | Clearer water, brighter shallows, lighter sea, less foam |
+| Lagoon | Clearer water, brighter shallows, lighter sea, less foam |
 | Overcast | Grey-green water, heavy cloud, a weak glitter |
 | Moonlit | Night sea, moon glitter, more foam, darker troughs |
 
@@ -48,7 +50,7 @@ Moving any slider marks the setup Custom.
 - `?shot=glitter` — low view down the backlight path
 - `?shot=orbit` — higher orbit
 - `?shot=moon` — moonlit
-- `?shot=okinawa` — Okinawa blue
+- `?shot=okinawa` — lagoon, clearer shallows
 
 Screenshots from those views are in `screenshots/`.
 

@@ -34,7 +34,7 @@ export const PRESETS = {
     bloomThreshold: 0.78
   },
   okinawa: {
-    name: 'Okinawa Blue',
+    name: 'Lagoon',
     seaState: 0.3,
     timeOfDay: 0.28,
     backlight: 0.72,
