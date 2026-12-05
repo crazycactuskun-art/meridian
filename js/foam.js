@@ -94,19 +94,19 @@ function foamStep(previous, waves, u, texel) {
   const up = sampleAt(vec2(0, texel));
 
   const spread = max(center.r, max(max(left.r, right.r), max(down.r, up.r)));
-  const advected = mix(center.r, spread, saturate(u.foamExpansion.mul(0.22)));
-  const decayed = advected.mul(exp(u.dt.negate().div(max(u.foamLifetime, float(0.4)))));
+  const advected = mix(center.r, spread, saturate(u.foamExpansion.mul(0.08)));
+  const decayed = advected.mul(exp(u.dt.negate().div(max(u.foamLifetime.mul(0.45), float(0.35)))));
 
-  // Jacobian falls at folding crests. Gate it with height so troughs stay clean,
-  // and with a broad noise so the break is patchy rather than a painted line.
-  const breaking = smoothstep(float(0.55), float(0.12), wave.jacobian);
-  const onCrest = smoothstep(float(0.05), float(0.55), wave.dy);
+  // Only a folding crest may add foam. A looser test fills the tile after a
+  // short while and the sea turns into a gray sheet.
+  const breaking = smoothstep(float(0.22), float(0.0), wave.jacobian);
+  const onCrest = smoothstep(float(0.2), float(0.85), wave.dy);
   const patch = saturate(mx_noise_float(vec3(world.x.mul(0.031), world.y.mul(0.027), float(2.2))).mul(0.5).add(0.5));
-  const patchGate = smoothstep(float(0.28), float(0.78), patch);
-  const injected = breaking.mul(onCrest).mul(mix(float(0.15), float(1), patchGate)).mul(u.whitecaps).mul(0.75);
+  const patchGate = smoothstep(float(0.42), float(0.86), patch);
+  const injected = breaking.mul(onCrest).mul(patchGate).mul(u.whitecaps).mul(0.18);
 
   const rippleNoise = saturate(mx_noise_float(vec3(world.x.mul(0.22), world.y.mul(0.22), u.time.mul(0.15))).mul(0.5).add(0.5));
-  const ripple = smoothstep(float(0.92), float(0.55), wave.jacobian).mul(rippleNoise).mul(u.rippleFoam).mul(0.22);
+  const ripple = smoothstep(float(0.35), float(0.05), wave.jacobian).mul(onCrest).mul(rippleNoise).mul(u.rippleFoam).mul(0.05);
 
   const density = saturate(decayed.add(injected).add(ripple));
   const fresh = smoothstep(decayed, decayed.add(0.15), injected.add(ripple));

@@ -76,7 +76,7 @@ function microNormal(normal, rest, u) {
   return normalize(tangent.mul(slopeX).add(bitangent.mul(slopeZ)).add(normal));
 }
 
-function foamShade(rest, normal, lightDir, foamTexture, u) {
+function foamShade(rest, crestHeight, normal, lightDir, foamTexture, u) {
   const coord = fract(rest.div(u.foamWorld));
   const data = foamTexture.sample(coord);
   const density = data.r;
@@ -101,9 +101,10 @@ function foamShade(rest, normal, lightDir, foamTexture, u) {
   const fine = smoothstep(float(0.48), float(0.82), cellsFine);
   const streakMask = smoothstep(float(0.15), float(0.7), streaks);
   const pattern = lace.mul(0.5).add(fine.mul(0.28)).add(streakMask.mul(0.22));
-  const thick = smoothstep(float(0.15), float(0.7), density);
-  const broken = smoothstep(float(0.1), float(0.5), pattern.add(thick.mul(0.4)));
-  const mask = smoothstep(float(0.035), float(0.2), density).mul(broken);
+  const thick = smoothstep(float(0.25), float(0.8), density);
+  const broken = smoothstep(float(0.28), float(0.72), pattern);
+  const onCrest = smoothstep(float(0.05), float(0.45), crestHeight);
+  const mask = smoothstep(float(0.18), float(0.55), density).mul(broken).mul(onCrest);
 
   const epsilon = float(0.35);
   const wx = mx_worley_noise_float(vec3(stretched.add(vec2(epsilon, 0)).mul(u.foamDetail), ageShift));
@@ -118,10 +119,10 @@ function foamShade(rest, normal, lightDir, foamTexture, u) {
   const foamLight = mix(float(1), lit, u.foamShadow);
 
   const young = exp(age.negate().mul(0.28));
-  const deepFoam = vec3(0.62, 0.68, 0.72);
-  const brightFoam = vec3(0.98, 0.99, 1);
-  let color = mix(deepFoam, brightFoam, thick.mul(young.mul(0.55).add(0.45)));
-  color = color.mul(mix(float(0.42), float(1), pattern));
+  const deepFoam = vec3(0.78, 0.84, 0.86);
+  const brightFoam = vec3(1.0, 0.99, 0.96);
+  let color = mix(deepFoam, brightFoam, thick.mul(young.mul(0.4).add(0.6)));
+  color = color.mul(mix(float(0.7), float(1), pattern));
   color = color.mul(foamLight);
 
   return { mask, color };
@@ -138,11 +139,12 @@ function shade(rest, waves, foamTexture, u) {
   const lightColor = mix(u.moonColor, u.sunColor, daylight);
 
   const facing = saturate(dot(normal, view));
-  // Cap the grazing reflection so a little of the dark body always remains.
-  const fresnel = mix(float(0.02), float(0.7), pow(float(1).sub(facing), float(5)));
+  // Keep the mirror from going gray. A pale sky reflection was hiding the water.
+  const fresnel = mix(float(0.04), float(0.48), pow(float(1).sub(facing), float(5)));
   const reflectionDir = reflect(view.negate(), normal);
   const skyDir = normalize(vec3(reflectionDir.x, max(reflectionDir.y, float(0.02)), reflectionDir.z));
-  const reflected = skyRadiance(skyDir, u, 3);
+  const sky = skyRadiance(skyDir, u, 3);
+  const reflected = mix(vec3(0.03, 0.14, 0.2), sky, float(0.62));
 
   const lit = saturate(dot(normal, lightDir));
   const wrap = saturate(lit.mul(0.4).add(0.15));
@@ -150,12 +152,11 @@ function shade(rest, waves, foamTexture, u) {
   const trough = saturate(float(0.02).sub(wave.dy.mul(0.6)));
   const cavity = mix(float(1), float(0.4), trough.mul(u.waveShadow));
 
-  const crest = saturate(wave.dy.mul(0.85));
+  const crest = saturate(wave.dy.mul(0.85).add(0.15));
   const shallow = u.shallow.mul(u.shallowBrightness);
-  // Teal belongs on lit faces inside the light, not on every crest.
-  const tealGate = crest.mul(lit).mul(float(1).sub(fresnel));
+  const tealGate = saturate(crest.mul(0.55).add(lit.mul(0.65))).mul(float(1).sub(fresnel.mul(0.5)));
   const body = mix(u.sea, shallow, tealGate);
-  const scatter = shallow.mul(pow(saturate(dot(view, lightDir)), float(2.4))).mul(crest).mul(lit).mul(0.4);
+  const scatter = shallow.mul(pow(saturate(dot(view, lightDir)), float(1.6))).mul(crest).mul(float(0.55));
   const water = body.mul(shadow).mul(cavity).add(scatter);
 
   const micro = microNormal(normal, rest, u);
@@ -164,21 +165,21 @@ function shade(rest, waves, foamTexture, u) {
   const halfVector = normalize(lightDir.add(view));
   const power = pow(float(2), mix(float(5.2), float(12.2), sharp));
   const tight = pow(saturate(dot(glintNormal, halfVector)), power);
-  const soft = pow(saturate(dot(normal, halfVector)), mix(float(12), float(36), sharp));
-  // The softer lobe is the lane; the tight lobe breaks that lane into points.
-  const lane = saturate(soft.mul(3.2));
-  const glint = tight.mul(18).add(soft.mul(0.55));
+  const soft = pow(saturate(dot(normal, halfVector)), mix(float(6), float(22), sharp));
+  // A wider lane, so the glitter is still obvious if the view is not exactly down-sun.
+  const lane = saturate(soft.mul(1.6).add(float(0.08)));
+  const glint = tight.mul(14).add(soft.mul(0.9));
   let glitter = lightColor.mul(glint).mul(u.glitterStrength).mul(lane);
   glitter = glitter.mul(mix(float(0.3), float(1), fresnel));
   glitter = glitter.mul(mix(float(0.35), float(1), shadow));
 
   // Extra teal sitting in the sun path, under the sparkle, not instead of it.
   const inPath = saturate(soft.mul(3.5));
-  const pathTeal = shallow.mul(inPath).mul(float(1).sub(fresnel)).mul(0.28);
+  const pathTeal = shallow.mul(inPath).mul(float(0.55));
 
   let color = mix(water.add(pathTeal), reflected, fresnel).add(glitter);
 
-  const foam = foamShade(rest, normal, lightDir, foamTexture, u);
+  const foam = foamShade(rest, wave.dy, normal, lightDir, foamTexture, u);
   color = mix(color, foam.color, saturate(foam.mask));
 
   const distance = length(world.xz.sub(u.camPos.xz));
