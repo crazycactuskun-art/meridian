@@ -1,78 +1,89 @@
 # Meridian
 
-A realtime open ocean: Gerstner swell, a glittering backlight path, teal light in the faces that face the sun, and foam that is born on folding crests, carried along the surface, and dissolved.
+A realtime open ocean you can orbit: a glittering sun path, teal light in the faces that turn toward you, and foam that is born on a folding crest and then dissolves.
 
-The interface is in English by default. The panel can switch to Traditional Chinese, French, or Spanish. The choice is remembered in the browser.
+可以環繞觀看的即時海面。逆光裡有一條波光，朝向你的浪面透出青綠，泡沫從捲起的浪尖生成，再慢慢散掉。
 
-The page is static. Three.js r187 is vendored, so a local file server is enough. No build step.
+The interface is English by default. The panel also speaks Traditional Chinese, French, and Spanish.
 
-## Run
+介面預設是英文，面板可以改成繁體中文、法文或西班牙文。
+
+<p align="center">
+  <img src="docs/hero.jpg" alt="Meridian, a glittering sea under a low sun" width="100%">
+</p>
+
+## See it / 看一看
+
+| Backlight 逆光 | High orbit 高瞰 |
+| --- | --- |
+| <img src="docs/backlight.jpg" alt="Low sun, glitter lane, teal faces" width="100%"> | <img src="docs/orbit.jpg" alt="The same sea from above" width="100%"> |
+| Lagoon 潟湖 | Moonlit 月夜 |
+| <img src="docs/lagoon.jpg" alt="Clear, bright shallows" width="100%"> | <img src="docs/moonlit.jpg" alt="Night sea under a starry sky" width="100%"> |
+
+## Run / 執行
+
+This is a static page. Three.js r187 is vendored, so there is no build step. ES modules do not load from `file://`.
+
+這是一個靜態頁面。Three.js r187 已經放在倉庫裡，不需要建置。瀏覽器不允許用 `file://` 載入 ES module。
 
 ```bash
 python3 -m http.server 8734
 ```
 
-Open `http://127.0.0.1:8734/`. ES modules do not load from `file://`.
+Open `http://127.0.0.1:8734/`.
 
-Drag to orbit, scroll to move in, right-drag to pan. Space toggles a slow drift. H hides the panel. The camera can skim just above the water or pull back into a high orbit. Backlight keeps the sun in front of the view, which is where the glitter path lives.
+Drag to orbit, scroll to move in, right-drag to pan. Space toggles a slow drift. H hides the panel. `?webgl=1` forces the WebGL 2 path.
 
-The renderer starts on WebGPU and uses the same materials on a WebGL 2 backend when WebGPU is missing or the device is lost. The badge in the panel shows which one is running. `?webgl=1` forces the WebGL 2 path.
+拖曳可以環視，滾輪拉近，右鍵平移。空白鍵開關漂流，H 隱藏面板。網址加上 `?webgl=1` 會改走 WebGL 2。
 
-## What the picture is made of
+The renderer starts on WebGPU and falls back to WebGL 2 when WebGPU is missing or the device drops. The badge in the panel says which one is running.
 
-The water is one projected grid. Each vertex is a ray from the camera through the screen, intersected with the sea plane, so the mesh stays dense up close and still reaches the horizon when you look down or orbit high.
+渲染器先試 WebGPU。若沒有 WebGPU，或裝置中途失效，就改用同一套材質走 WebGL 2。面板上的標記會寫出目前用的是哪一個。
 
-Eight Gerstner waves ride on that grid. Wavelengths run from a long swell down to a few metres, directions fan around the wind, and each wave keeps the analytic tangent and binormal. Crest curl shoves the lip of the two longest swells forward. Steepness is clamped so the sum cannot fold through itself.
+## What the picture is made of / 畫面怎麼來的
 
-The glitter is a second surface. A four-octave fractal noise plus a finer value noise, sampled with a finite difference, tilts the normal at capillary scale. A wide specular lobe draws the sun’s lane. A much tighter lobe on the noisy normal breaks that lane into points. Bloom is only there so the points spill a little. Glitter strength and sharpness are the two sliders for this.
+The water is one projected grid. Each vertex is a ray through the screen, intersected with the sea plane, so the mesh stays dense beside the camera and still reaches the horizon.
 
-Teal is not a tint on the whole sea. The body color stays a dark blue. Shallow water color is mixed in only where a crest faces the light and the view is not a pure reflection. A little extra of that color sits under the sun lane, which is the green you see inside the glitter path.
+水面是一張投影網格。每個頂點都是一條穿過螢幕的射線，交在海平面上，所以靠近鏡頭的地方夠密，望向地平線也不會斷掉。
 
-Foam is a 512² simulation, not a stencil on the crest. Each frame samples the previous field upstream of the Gerstner orbital velocity (plus a little wind), lets it bleed into its neighbors, and multiplies by an exponential lifetime. New foam is injected where the Jacobian collapses on a crest, gated by a broad noise so the break is patchy. In the shading, Worley cells and wind-stretched streaks punch holes through that density and the foam normal picks up light, so the white has thickness instead of sitting on the water like a decal.
+Eight Gerstner waves ride that grid, from a long swell down to a few metres. Each wave keeps an analytic tangent and binormal. A curl on the two longest swells pushes the lip forward. Steepness is clamped so the surface cannot fold through itself.
 
-The sky is one function — sun disk, halo, moon, zero-centered cloud noise, horizon haze — used both on the dome and in the water’s reflection. Time of day moves the sun. Backlight swings its azimuth toward wherever the camera is looking. ACES tone mapping sits after a small bloom.
+八條 Gerstner 波疊在這張網上，從長湧浪到幾公尺的短浪。每條波都帶著解析的切線與副法線。最長的兩條在浪尖再往前捲一點。陡度有上限，避免水面穿進自己。
 
-## Presets
+Glitter is a second, much smaller surface. Fractal noise tilts the normal at capillary scale. A wide specular lobe draws the sun’s lane, and a tight lobe breaks that lane into points. A little bloom lets the points spill.
 
-Choosing a preset restores that sea and the camera framing from the matching still.
+波光是另一層更細的表面。碎形噪聲把法線推到毛細波的尺度。較寬的高光畫出太陽的光帶，較窄的高光把光帶打成一點一點。少量 bloom 讓亮點微微溢出。
 
-| Preset | What it is |
+The teal is not a tint on the whole sea. Deep water stays blue. The shallow color shows up where a crest faces the light and the view is not a pure reflection.
+
+青綠不是整片海的染色。深水保持藍色。淺水的顏色只出現在朝向光、又不是純倒影的浪面上。
+
+Foam is a 512² simulation. Each frame it is carried by the wave’s orbital velocity, bleeds a little into its neighbors, and fades. New foam is injected only where the surface Jacobian says a crest is folding. Worley cells and wind-stretched streaks keep it from looking like a painted sticker.
+
+泡沫是一張 512² 的模擬。每一幀跟著波浪的軌道速度走，稍微滲到旁邊，然後變淡。只有 Jacobian 顯示浪尖正在摺疊的地方，才會補上新的泡沫。Worley 細胞和順風的條紋，讓它不像貼上去的白漆。
+
+One sky function — sun, moon, clouds, horizon haze — is shared by the dome and by the reflection in the water. Time of day moves the sun. Backlight swings that sun toward wherever you are looking. ACES sits after the bloom.
+
+天空只有一個函式，太陽、月亮、雲和地平線的霾，圓頂和水面倒影共用。時段移動太陽。逆光會把太陽轉到你正在看的方向。Bloom 之後才做 ACES。
+
+## Presets / 預設
+
+Choosing a preset restores that sea and the camera framing.
+
+選一個預設，會同時恢復那片海和當時的鏡頭。
+
+| Preset | 說明 |
 | --- | --- |
-| Backlight | Low sun, dark water, glitter lane, teal in the path, foam on the breaking crests |
-| High orbit | The same daylight sea from above, so the crests and foam read across the surface |
-| Lagoon | Clearer water, brighter shallows, lighter sea, less foam |
-| Overcast | Grey-green water, heavy cloud, a weak glitter |
-| Moonlit | Night sea, moon glitter, more foam, darker troughs |
+| Backlight 逆光 | Low sun, glitter lane, teal faces, foam on the breaking crests. 低太陽、波光帶、青綠浪面、碎浪上的泡沫。 |
+| High orbit 高瞰 | The daylight sea from above. 同一片白晝海面，從高處看開。 |
+| Lagoon 潟湖 | Clearer water, brighter shallows, less foam. 水更清，淺處更亮，泡沫更少。 |
+| Overcast 陰天 | Grey-green water, heavy cloud, a weak glitter. 灰綠的水，雲層很厚，波光很弱。 |
+| Moonlit 月夜 | Night sea, moon glitter, darker troughs. 夜海、月光的閃點、更深的浪谷。 |
 
-Moving any slider marks the setup Custom.
+## License / 授權
 
-## Shots
+[MIT](LICENSE). Copyright 2026 crazycactus.
 
-`?shot=` frames a still for comparison. Time is frozen after the foam field has been warmed.
+The vendored Three.js in `vendor/three/` is also MIT, copyright 2010–2026 Three.js Authors.
 
-- `?shot=glitter` — low view down the backlight path
-- `?shot=orbit` — higher orbit
-- `?shot=moon` — moonlit
-- `?shot=okinawa` — lagoon, clearer shallows
-
-Screenshots from those views are in `screenshots/`.
-
-## Layout
-
-```
-index.html          page, import map
-css/lab.css
-js/main.js          renderer, camera, loop
-js/ocean.js         projected grid and water shading
-js/gerstner.js      wave sum, normals, Jacobian, orbital velocity
-js/foam.js          ping-pong advection
-js/sky.js           shared sky
-js/atmosphere.js    time of day and preset colors
-js/presets.js
-js/ui.js
-vendor/three/       three.js r187 (MIT)
-```
-
-## License
-
-The ocean code in this repo is original. Three.js, under `vendor/three/`, is MIT, copyright 2010–2026 Three.js Authors.
+倉庫裡的 Three.js（`vendor/three/`）同樣是 MIT，著作權屬 2010–2026 Three.js Authors。
